@@ -1,4 +1,4 @@
-# omarchy-alttab
+# Alt-Tab Window Preview
 
 A Windows 11-style Alt-Tab window switcher for [Hyprland](https://hypr.land) on
 [Omarchy](https://omarchy.org), built as a native Quickshell plugin for the
@@ -31,8 +31,8 @@ switcher at all. This replaces it.
 ## Install
 
 ```bash
-git clone https://github.com/d4vid87/omarchy-alttab
-cd omarchy-alttab
+git clone https://github.com/d4vid87/alt-tab-window-preview
+cd alt-tab-window-preview
 ./install.sh
 ```
 
