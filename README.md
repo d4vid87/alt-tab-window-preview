@@ -37,10 +37,26 @@ cd omarchy-alttab
 ```
 
 `install.sh` copies the plugin to `~/.config/omarchy/plugins/dwm.alttab/`,
-validates and enables it, and restarts the shell. It does **not** touch your
-Hyprland config — add the binds yourself (below).
+validates and enables it, then restarts the shell. It does **not** touch your
+Hyprland config — add the binds yourself (next section).
 
-## Binds
+Manual equivalent, if you would rather see each step:
+
+```bash
+mkdir -p ~/.config/omarchy/plugins/dwm.alttab
+cp AltTab.qml manifest.json ~/.config/omarchy/plugins/dwm.alttab/
+omarchy plugin validate ~/.config/omarchy/plugins/dwm.alttab
+omarchy plugin enable dwm.alttab
+omarchy restart shell
+```
+
+Check it loaded with `omarchy plugin list`, and try it without binds first:
+
+```bash
+omarchy-shell shell summon dwm.alttab '{"dir":"next"}'
+```
+
+### Binds
 
 Append to `~/.config/hypr/bindings.lua`:
 
@@ -62,7 +78,34 @@ hyprctl reload && hyprctl configerrors
 ```
 
 `summon`, not `toggle` — a second press has to advance the selection rather
-than close the overlay.
+than close the overlay. If `hyprctl configerrors` rejects `{ ["repeat"] = true }`,
+drop that argument; discrete presses still cycle, you just lose key repeat when
+you hold Tab down.
+
+## Uninstall
+
+```bash
+./uninstall.sh
+```
+
+Or by hand:
+
+```bash
+omarchy plugin disable dwm.alttab
+rm -rf ~/.config/omarchy/plugins/dwm.alttab
+omarchy restart shell
+```
+
+Either way, finish by deleting the Alt-Tab block you added to
+`~/.config/hypr/bindings.lua` and reloading:
+
+```bash
+hyprctl reload && hyprctl configerrors
+```
+
+Dropping the `hl.unbind` lines restores Omarchy's stock `cycle_next` binds — no
+backup needed. If you leave the `o.bind` lines in place after removing the
+plugin, `Alt+Tab` will do nothing at all.
 
 ## Keys
 
