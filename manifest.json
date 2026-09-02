@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "dwm.alttab",
+  "name": "Alt-Tab window switcher",
+  "version": "1.0.0",
+  "description": "Windows 11-style Alt-Tab switcher with live window previews.",
+  "kinds": ["overlay"],
+  "keepLoaded": true,
+  "entryPoints": {
+    "overlay": "AltTab.qml"
+  }
+}
