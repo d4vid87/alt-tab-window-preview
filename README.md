@@ -9,6 +9,8 @@ window thumbnails**. `Tab` cycles in most-recently-used order, releasing `Alt`
 focuses the selection. Each card shows the real window contents with the app
 icon and title in a fade strip across the top, the way Windows 11 does it.
 
+![Alt-Tab overlay with live window previews](docs/screenshot.png)
+
 Stock Omarchy binds `Alt+Tab` to a blind `cycle_next` dispatcher — no visual
 switcher at all. This replaces it.
 
