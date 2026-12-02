@@ -5,6 +5,7 @@ import Quickshell.Widgets
 import QtQuick
 import QtQuick.Effects
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 
 Item {
@@ -39,6 +40,9 @@ Item {
 
   // ponytail: single calibration knob, multiplies every duration.
   readonly property real motion: 1.0
+  // Set to true for wider gaps, a clear sheet and rounded window previews.
+  readonly property bool spaciousPreviews: false
+  readonly property real previewRadius: spaciousPreviews ? 12 : Style.cornerRadius
 
   readonly property var appLibrary: root.shell ? root.shell.appLibrary : null
 
@@ -104,7 +108,7 @@ Item {
     var n = list.length
     if (n === 0) { root.rects = []; root.layoutW = 0; root.layoutH = 0; return }
 
-    var gap = Style.space(2)
+    var gap = root.spaciousPreviews ? Math.max(32, Style.space(32)) : Style.space(2)
     var W = Math.floor(root.screenWidth * 0.96)
     var H = Math.floor(root.screenHeight * 0.92)
 
@@ -305,7 +309,7 @@ Item {
 
     Rectangle {
       anchors.fill: parent
-      color: Color.menu.scrim
+      color: Commons.Color.menu.scrim
       opacity: root.opened ? 1 : 0
       Behavior on opacity { NumberAnimation { duration: 180 * root.motion; easing.type: Easing.OutCubic } }
 
@@ -332,7 +336,7 @@ Item {
       width: root.layoutW + Style.space(2) * 2
       height: root.layoutH + Style.space(2) * 2
       radius: Style.cornerRadius
-      color: Util.alpha(Color.menu.background, 0.92)
+      color: root.spaciousPreviews ? "transparent" : Util.alpha(Commons.Color.menu.background, 0.92)
       padding: Style.space(2)
       transformOrigin: Item.Center
       opacity: 0
@@ -443,7 +447,9 @@ Item {
               height: r ? r.h : 0
               z: selected ? 2 : hovered ? 1 : 0
               transformOrigin: Item.Center
+              // Cap the highlight in pixels so wide previews cannot fill the gutter.
               scale: root.committed ? (selected ? 1.1 : 0.96)
+                                    : root.spaciousPreviews ? 1 + (selected ? 6 : hovered ? 3 : 0) / Math.max(1, width, height)
                                     : selected ? 1.04 : hovered ? 1.02 : 1
               opacity: root.committed ? 0 : selected ? 1 : 0.82
 
@@ -473,12 +479,29 @@ Item {
                   }
                 }
 
+                // A Rectangle's clip is rectangular even when its fill is rounded.
+                Rectangle {
+                  id: previewMask
+                  anchors.fill: parent
+                  visible: false
+                  radius: root.previewRadius
+                  color: "white"
+                  antialiasing: true
+                  layer.enabled: root.spaciousPreviews
+                }
+
                 Rectangle {
                   id: plate
                   anchors.fill: parent
-                  radius: Style.cornerRadius
-                  color: Color.menu.selectedBackground
+                  radius: root.previewRadius
+                  color: Commons.Color.menu.selectedBackground
                   clip: true
+                  layer.enabled: root.spaciousPreviews
+                  layer.effect: MultiEffect {
+                    autoPaddingEnabled: false
+                    maskEnabled: true
+                    maskSource: previewMask
+                  }
 
                   // Shown until the first captured frame lands, so a card is
                   // never blank while the overlay is animating in.
@@ -516,8 +539,8 @@ Item {
                     anchors { top: parent.top; left: parent.left; right: parent.right }
                     height: 48
                     gradient: Gradient {
-                      GradientStop { position: 0; color: Util.alpha(Color.menu.background, 0.85) }
-                      GradientStop { position: 1; color: Util.alpha(Color.menu.background, 0) }
+                      GradientStop { position: 0; color: Util.alpha(Commons.Color.menu.background, 0.85) }
+                      GradientStop { position: 1; color: Util.alpha(Commons.Color.menu.background, 0) }
                     }
 
                     Row {
@@ -536,7 +559,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         text: cardRoot.modelData ? cardRoot.modelData.title : ""
                         elide: Text.ElideRight
-                        color: cardRoot.selected ? Color.menu.selectedText : Color.menu.text
+                        color: cardRoot.selected ? Commons.Color.menu.selectedText : Commons.Color.menu.text
                         font.family: Style.font.menuFamily
                         font.pixelSize: Style.font.subtitle
                       }
@@ -548,7 +571,7 @@ Item {
                     width: badge.implicitWidth + Style.space(2)
                     height: badge.implicitHeight + Style.space(1)
                     radius: Style.cornerRadius
-                    color: Util.alpha(Color.menu.background, 0.85)
+                    color: Util.alpha(Commons.Color.menu.background, 0.85)
                     visible: badge.text !== ""
 
                     Text {
@@ -558,11 +581,20 @@ Item {
                       readonly property var mon: cardRoot.hypr ? cardRoot.hypr.monitor : null
                       text: (ws ? ws.name : "")
                             + (mon && mon !== Hyprland.focusedMonitor ? "  " + mon.name : "")
-                      color: Color.menu.text
+                      color: Commons.Color.menu.text
                       font.family: Style.font.menuFamily
                       font.pixelSize: Style.font.caption
                     }
                   }
+                }
+
+                Rectangle {
+                  anchors.fill: parent
+                  visible: root.spaciousPreviews
+                  radius: plate.radius
+                  color: "transparent"
+                  border.width: 1
+                  border.color: Util.alpha(Commons.Color.menu.text, 0.38)
                 }
               }
 
@@ -598,7 +630,7 @@ Item {
                 Text {
                   anchors.centerIn: parent
                   text: "✕"
-                  color: Color.menu.text
+                  color: Commons.Color.menu.text
                   font.family: Style.font.menuFamily
                   font.pixelSize: Style.font.body
                 }
@@ -617,10 +649,10 @@ Item {
             y: r ? r.y - pad : 0
             width: r ? r.w + pad * 2 : 0
             height: r ? r.h + pad * 2 : 0
-            radius: Style.cornerRadius + pad
+            radius: root.previewRadius + pad
             color: "transparent"
             border.width: 2
-            border.color: Color.accent
+            border.color: Commons.Color.accent
             visible: r !== undefined
             z: 10
 
@@ -632,7 +664,7 @@ Item {
             layer.enabled: true
             layer.effect: MultiEffect {
               shadowEnabled: true
-              shadowColor: Color.accent
+              shadowColor: Commons.Color.accent
               shadowBlur: 1.0
               shadowScale: 1.02
               shadowOpacity: 0.35
